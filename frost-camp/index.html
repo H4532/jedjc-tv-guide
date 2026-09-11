@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Frost Camp Survival</title>
+<style>
+  html, body { margin:0; padding:0; overflow:hidden; background:#cfe7f3; font-family:Arial, Helvetica, sans-serif; touch-action:none; }
+  #game { display:block; width:100vw; height:100vh; background:#dcecf3; }
+  #hud { position:fixed; top:12px; right:12px; display:flex; flex-direction:column; gap:8px; z-index:10; }
+  .stat { min-width:120px; padding:8px 12px; border-radius:12px; background:rgba(40,40,40,.72); color:white; font-size:20px; font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,.25); }
+  #message { position:fixed; left:50%; top:18%; transform:translateX(-50%); background:rgba(0,0,0,.72); color:#fff; padding:10px 14px; border-radius:12px; font-weight:700; opacity:0; transition:.2s; pointer-events:none; z-index:20; }
+  #tip { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:rgba(255,255,255,.82); color:#1b1b1b; padding:8px 14px; border-radius:14px; font-size:15px; font-weight:700; z-index:10; }
+  #stickWrap { position:fixed; left:24px; bottom:26px; width:150px; height:150px; z-index:30; border-radius:50%; background:rgba(255,255,255,.14); border:2px solid rgba(255,255,255,.25); }
+  #stick { position:absolute; left:45px; top:45px; width:60px; height:60px; border-radius:50%; background:rgba(255,255,255,.55); box-shadow:0 3px 10px rgba(0,0,0,.25); }
+  #action { position:fixed; right:26px; bottom:34px; width:92px; height:92px; border-radius:50%; border:none; background:#22c55e; color:#fff; font-size:18px; font-weight:900; box-shadow:0 4px 16px rgba(0,0,0,.25); z-index:30; }
+  @media (pointer:fine) { #stickWrap, #action { opacity:.45; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div class="stat">💵 <span id="cash">140</span></div>
+  <div class="stat">🪵 <span id="wood">0</span></div>
+  <div class="stat">🥩 <span id="meat">0</span></div>
+  <div class="stat">🧱 <span id="gold">0</span></div>
+</div>
+<div id="message"></div>
+<div id="tip">Move with joystick / WASD • Stand near objects to gather • Green pads = sell/build</div>
+<div id="stickWrap"><div id="stick"></div></div>
+<button id="action">ACT</button>
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const hud = { cash: document.getElementById('cash'), wood: document.getElementById('wood'), meat: document.getElementById('meat'), gold: document.getElementById('gold') };
+const msg = document.getElementById('message');
+function resize(){ canvas.width=innerWidth*devicePixelRatio; canvas.height=innerHeight*devicePixelRatio; ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
+addEventListener('resize', resize); resize();
+const world = { w: 2200, h: 1800 };
+const player = { x:1100, y:920, r:18, speed:220, bag:{wood:0, meat:0, gold:0}, cash:140 };
+const keys = {};
+let joy = {active:false, dx:0, dy:0};
+let actionPressed = false;
+const trees = [], animals = [], rocks = [];
+const pads = [
+  {x:860,y:850,r:46,type:'sell',label:'SELL'},
+  {x:1260,y:810,r:46,type:'lumber',label:'CABIN',cost:80,built:false},
+  {x:1360,y:1080,r:46,type:'fence',label:'FENCE',cost:120,built:false},
+  {x:940,y:1120,r:46,type:'mine',label:'MINE',cost:160,built:false}
+];
+const tracks = [
+  [{x:0,y:980},{x:650,y:980},{x:650,y:700},{x:1250,y:700},{x:1250,y:450},{x:2200,y:450}],
+  [{x:300,y:1500},{x:300,y:1200},{x:1000,y:1200},{x:1000,y:900},{x:1800,y:900}]
+];
+function rand(a,b){ return a+Math.random()*(b-a); }
+for(let i=0;i<65;i++) trees.push({x:rand(80,world.w-80), y:rand(80,world.h-80), hp:3, alive:true});
+for(let i=0;i<18;i++) animals.push({x:rand(100,world.w-100),y:rand(100,world.h-100),alive:true,phase:rand(0,6.28)});
+for(let i=0;i<14;i++) rocks.push({x:rand(100,world.w-100),y:rand(100,world.h-100),hp:4,alive:true});
+function updateHud(){ hud.cash.textContent=Math.floor(player.cash); hud.wood.textContent=player.bag.wood; hud.meat.textContent=player.bag.meat; hud.gold.textContent=player.bag.gold; }
+updateHud();
+function notify(t){ msg.textContent=t; msg.style.opacity=1; clearTimeout(notify.t); notify.t=setTimeout(()=>msg.style.opacity=0,1000); }
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const stickWrap=document.getElementById('stickWrap');
+const stick=document.getElementById('stick');
+function setJoy(e){ const rect=stickWrap.getBoundingClientRect(); const p=e.touches?e.touches[0]:e; let dx=p.clientX-(rect.left+rect.width/2), dy=p.clientY-(rect.top+rect.height/2); const len=Math.hypot(dx,dy)||1, max=45; if(len>max){dx=dx/len*max;dy=dy/len*max;} joy.dx=dx/max; joy.dy=dy/max; stick.style.transform=`translate(${dx}px,${dy}px)`; }
+stickWrap.addEventListener('pointerdown',e=>{joy.active=true; setJoy(e); if(stickWrap.setPointerCapture) stickWrap.setPointerCapture(e.pointerId);});
+stickWrap.addEventListener('pointermove',e=>{if(joy.active)setJoy(e);});
+stickWrap.addEventListener('pointerup',()=>{joy.active=false; joy.dx=joy.dy=0; stick.style.transform='translate(0,0)';});
+document.getElementById('action').addEventListener('pointerdown',()=>actionPressed=true);
+document.getElementById('action').addEventListener('pointerup',()=>actionPressed=false);
+function dist(a,b){ return Math.hypot(a.x-b.x,a.y-b.y); }
+let last=performance.now();
+function loop(now){ const dt=Math.min((now-last)/1000,.033); last=now; update(dt); draw(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+let gatherCooldown=0;
+function update(dt){
+  let dx=0,dy=0;
+  if(keys['w']||keys['arrowup'])dy-=1; if(keys['s']||keys['arrowdown'])dy+=1; if(keys['a']||keys['arrowleft'])dx-=1; if(keys['d']||keys['arrowright'])dx+=1;
+  dx+=joy.dx; dy+=joy.dy; const len=Math.hypot(dx,dy); if(len>0){dx/=len;dy/=len;player.x+=dx*player.speed*dt;player.y+=dy*player.speed*dt;}
+  player.x=Math.max(20,Math.min(world.w-20,player.x)); player.y=Math.max(20,Math.min(world.h-20,player.y));
+  gatherCooldown-=dt; let did=false;
+  for(const t of trees){ if(t.alive&&dist(player,t)<58&&(actionPressed||len>0)&&gatherCooldown<=0){t.hp--;gatherCooldown=.25;did=true;if(t.hp<=0){t.alive=false;player.bag.wood+=5;notify('+5 wood');updateHud();}break;} }
+  if(!did){ for(const a of animals){ if(a.alive&&dist(player,a)<54&&actionPressed&&gatherCooldown<=0){a.alive=false;gatherCooldown=.4;player.bag.meat+=4;notify('+4 meat');updateHud();did=true;break;} } }
+  if(!did){ for(const r of rocks){ if(r.alive&&dist(player,r)<58&&actionPressed&&gatherCooldown<=0){r.hp--;gatherCooldown=.3;if(r.hp<=0){r.alive=false;player.bag.gold+=2;notify('+2 gold');updateHud();}did=true;break;} } }
+  for(const p of pads){ if(dist(player,p)<p.r+28&&actionPressed&&gatherCooldown<=0){ gatherCooldown=.45; if(p.type==='sell'){ const earned=player.bag.wood*3+player.bag.meat*6+player.bag.gold*15; if(earned>0){player.cash+=earned;player.bag.wood=player.bag.meat=player.bag.gold=0;notify('Sold resources +$'+earned);updateHud();}else notify('Nothing to sell'); } else if(!p.built){ if(player.cash>=p.cost){player.cash-=p.cost;p.built=true;notify(p.label+' built!');updateHud();}else notify('Need $'+p.cost); } } }
+  if(Math.random()<dt*.05){const dead=trees.filter(x=>!x.alive);if(dead.length){const t=dead[Math.floor(Math.random()*dead.length)];t.alive=true;t.hp=3;}}
+  if(Math.random()<dt*.02){const dead=animals.filter(x=>!x.alive);if(dead.length){const a=dead[Math.floor(Math.random()*dead.length)];a.alive=true;}}
+}
+function camera(){ return { x:Math.max(0,Math.min(world.w-innerWidth,player.x-innerWidth/2)), y:Math.max(0,Math.min(world.h-innerHeight,player.y-innerHeight/2)) }; }
+function draw(){
+  const cam=camera(); ctx.clearRect(0,0,innerWidth,innerHeight); ctx.fillStyle='#dfeef4'; ctx.fillRect(0,0,innerWidth,innerHeight);
+  for(let i=0;i<8;i++){ const x=(i*330+120)-cam.x, y=(i%2?260:120)-cam.y; ctx.fillStyle='#73869a'; ctx.fillRect(x,y,260,130); ctx.fillStyle='#4c6179'; ctx.fillRect(x,y+90,260,40); }
+  ctx.lineCap='round';
+  for(const tr of tracks){ ctx.strokeStyle='#5a3f2d';ctx.lineWidth=16;ctx.beginPath();tr.forEach((p,i)=>{const x=p.x-cam.x,y=p.y-cam.y;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.strokeStyle='#2a2a2a';ctx.lineWidth=5;ctx.stroke(); }
+  for(const p of pads){ const x=p.x-cam.x,y=p.y-cam.y; ctx.globalAlpha=.85;ctx.fillStyle=p.built?'#2563eb':'#22c55e';ctx.beginPath();ctx.arc(x,y,p.r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='white';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText(p.built?p.label:p.label+' $'+(p.cost||0),x,y+4); if(p.built){ctx.fillStyle='#9a6b42';ctx.fillRect(x-28,y-54,56,46);ctx.fillStyle='#7c2d12';ctx.beginPath();ctx.moveTo(x-36,y-52);ctx.lineTo(x,y-82);ctx.lineTo(x+36,y-52);ctx.fill();} }
+  for(const t of trees){ if(!t.alive)continue; const x=t.x-cam.x,y=t.y-cam.y; if(x<-60||y<-80||x>innerWidth+60||y>innerHeight+80)continue; ctx.fillStyle='#6b4f35';ctx.fillRect(x-6,y+8,12,22);ctx.fillStyle='#2f6b52';for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(x,y-55+k*18);ctx.lineTo(x-30+k*3,y-5+k*14);ctx.lineTo(x+30-k*3,y-5+k*14);ctx.fill();}ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(x-6,y-36,12,0,Math.PI*2);ctx.fill(); }
+  for(const a of animals){ if(!a.alive)continue; const x=a.x-cam.x,y=a.y-cam.y; ctx.fillStyle='#8b5a3c';ctx.beginPath();ctx.ellipse(x,y,22,14,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6b4226';ctx.beginPath();ctx.arc(x+18,y-8,9,0,Math.PI*2);ctx.fill(); }
+  for(const r of rocks){ if(!r.alive)continue; const x=r.x-cam.x,y=r.y-cam.y; ctx.fillStyle='#c99a2e';ctx.beginPath();ctx.moveTo(x-20,y+10);ctx.lineTo(x-8,y-18);ctx.lineTo(x+18,y-12);ctx.lineTo(x+22,y+10);ctx.closePath();ctx.fill(); }
+  const px=player.x-cam.x,py=player.y-cam.y; ctx.fillStyle='#1e40af';ctx.beginPath();ctx.arc(px,py,player.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#60a5fa';ctx.beginPath();ctx.arc(px,py-8,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1f2937';ctx.fillRect(px-10,py+10,20,16);
+  const total=player.bag.wood+player.bag.meat+player.bag.gold; if(total>0){ for(let i=0;i<Math.min(total,7);i++){ ctx.fillStyle=i<player.bag.wood?'#8b5a2b':(i<player.bag.wood+player.bag.meat?'#c2413a':'#d4a72c'); ctx.fillRect(px+16,py-5-i*5,18,5); } }
+}
+</script>
+</body>
+</html>
