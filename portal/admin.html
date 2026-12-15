@@ -9,6 +9,7 @@
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../admin-auth.css">
   <script src="../admin-auth.js?v=20261215" defer></script>
+  <script src="link-settings.js?v=20261215-1" defer></script>
   <style>
     :root{--forest:#00483e;--deep:#00372f;--green:#4c9e2a;--cream:#f6f1e7;--ink:#17322d;--muted:#687873;--line:#d9e2df;--white:#fff}
     *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,Tahoma,sans-serif}a{color:inherit;text-decoration:none}
@@ -18,6 +19,8 @@
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:26px}.card{padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--white);box-shadow:0 8px 24px rgba(0,55,47,.05)}.card.sales{border-color:#b7d8aa;background:linear-gradient(135deg,#fff,#f3faef)}.card span{font-size:28px}.card h2{margin:14px 0 8px;font-size:18px}.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}.button{display:inline-flex;margin-top:18px;padding:12px 16px;border-radius:11px;background:var(--forest);color:#fff;font-weight:700}.button.secondary{border:1px solid var(--line);background:#fff;color:var(--forest)}
     .steps{margin-top:26px;padding:24px;border-radius:18px;background:var(--deep);color:#fff}.steps h2{margin-top:0}.steps ol{margin:0;padding-inline-start:22px;color:rgba(255,255,255,.78);line-height:1.75}.steps code{padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.1);color:#fff}
     footer{padding:24px;text-align:center;color:var(--muted);font-size:12px}@media(max-width:650px){.grid{grid-template-columns:1fr}.bar,main{width:min(100% - 20px,920px)}.bar{align-items:flex-start;padding:14px 0}.header-actions{flex-direction:column;align-items:stretch}.back,.admin-logout{text-align:center;font-size:12px}}
+
+    .link-settings{margin-top:26px;border-color:#b7d8aa}.link-settings h2{margin:0 0 8px;font-size:22px}.link-settings .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}.link-settings .field{min-width:0;border:1px solid var(--line);border-radius:12px;padding:15px;background:#fbfdfa}.link-settings label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}.link-settings input{width:100%;padding:12px;border:1px solid #b8cbc4;border-radius:9px;font:inherit;font-size:14px;color:var(--ink);background:#fff}.link-settings input:focus{outline:2px solid var(--green);outline-offset:2px}.link-settings .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.link-settings .button{margin:0;border:1px solid transparent;cursor:pointer;font:inherit;font-size:13px;font-weight:700}.link-settings .button.secondary{border-color:var(--line)}.link-settings button:disabled{opacity:.5;cursor:not-allowed}.link-settings .current{margin-top:10px;overflow-wrap:anywhere;font-size:12px}.link-settings .current a{text-decoration:underline;color:var(--forest)}.link-settings .status{margin-top:12px;min-height:20px;font-weight:700;overflow-wrap:anywhere}.link-settings .status[data-kind="error"]{color:#a72d2d}.link-settings .status[data-kind="success"]{color:#28751c}@media(max-width:650px){.link-settings .fields{grid-template-columns:1fr}}
   </style>
   <link rel="stylesheet" href="../brand-option3.css">
 </head>
@@ -54,6 +57,35 @@
     <strong>Current administration</strong>
     General hotel-service links are managed from <code>portal/content.json</code>. Promotions and hotel events have dedicated Sales-managed pages with two-image responsive support.
   </div>
+
+  <section class="card link-settings" aria-labelledby="links-heading">
+    <p class="eyebrow">Quick settings · Dining</p>
+    <h2 id="links-heading">Dining &amp; Pricing Links</h2>
+    <p>Update either guest-facing link without manually editing JSON. Other services are preserved.</p>
+    <form id="links-form">
+      <div class="fields">
+        <div class="field">
+          <label for="pricing-url">Hotel Pricing List link</label>
+          <input id="pricing-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="https://…" required disabled>
+          <p class="current">Current: <a id="pricing-current" target="_blank" rel="noopener noreferrer">Loading…</a></p>
+          <div class="actions"><button class="button secondary" id="pricing-preview" type="button" disabled>Preview</button><button class="button secondary" id="pricing-reset" type="button" disabled>Reset</button></div>
+        </div>
+        <div class="field">
+          <label for="room-service-url">Room Service Menu link</label>
+          <input id="room-service-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="https://…" required disabled>
+          <p class="current">Current: <a id="room-service-current" target="_blank" rel="noopener noreferrer">Loading…</a></p>
+          <div class="actions"><button class="button secondary" id="room-service-preview" type="button" disabled>Preview</button><button class="button secondary" id="room-service-reset" type="button" disabled>Reset</button></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="button" id="links-save" type="submit" disabled>Prepare changes &amp; copy</button>
+        <a class="button secondary" href="https://github.com/H4532/jedjc-tv-guide/edit/main/portal/content.json" target="_blank" rel="noopener noreferrer">Open GitHub editor</a>
+      </div>
+      <p class="current">After copying, open the GitHub editor, select all existing content, paste the prepared configuration and commit changes using your authorized GitHub account. The guest portal updates after deployment.</p>
+      <p class="status" id="links-status" role="status" aria-live="polite"></p>
+      <textarea id="links-output" aria-label="Prepared configuration" readonly hidden style="width:100%;min-height:140px;margin-top:8px"></textarea>
+    </form>
+  </section>
 
   <section class="grid">
     <article class="card sales"><span>📣</span><h2>Sales Content Center</h2><p>Manage Current Promotions and Hotel Events, upload desktop and mobile photos, set dates, and preview the public pages.</p><a class="button" href="../sales-admin/">Open Sales Content Center</a></article>
