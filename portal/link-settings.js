@@ -53,7 +53,7 @@
   });
   form.addEventListener("submit",async event=>{
     event.preventDefault();
-    if(!ready||busy||document.body.classList.contains("auth-pending"))return;
+    if(!ready||busy)return;
     let changes;
     try{changes=edits().map(f=>({f,value:validate(f.input.value).value}));}catch(err){message(err.message,"error");return;}
     if(!changes.length)return;

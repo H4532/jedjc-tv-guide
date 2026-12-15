@@ -47,6 +47,10 @@ jobs:
           rm -f TV_Channel_Guide.pdf.b64
           rm -f assets/logo-option3.part*
           rm -rf tools
+          rm -f portal/admin.html portal/link-settings.js admin-auth.css admin-auth.js
+          rm -rf sales-admin
+          test ! -e portal/admin.html && test ! -e sales-admin/index.html
+          if grep -RilE 'type=["\x27]password["\x27]' --include='*.html' portal offers tv-welcome; then exit 1; fi
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

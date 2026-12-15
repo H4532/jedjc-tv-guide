@@ -8,9 +8,7 @@ This guide explains how approved Sales team members manage photos and content fo
 
 ## Access
 
-The Portal Administration and Sales Content Center pages use the fixed page login supplied by the hotel administrator.
-
-This login is a browser-side gate because GitHub Pages is static hosting. It hides the management interface from casual visitors, but it is not a replacement for server-side authentication.
+The administration helpers are not deployed to the public guest site. Run them locally as described in README.md. Authentication takes place on GitHub only.
 
 Every Sales team member still needs an individual GitHub account. The repository owner must add that username as a collaborator to `H4532/jedjc-tv-guide` before the employee can upload photos or publish changes.
 

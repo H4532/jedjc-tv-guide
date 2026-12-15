@@ -7,19 +7,17 @@ A bilingual, mobile-friendly hotel guest portal and TV channel guide for Holiday
 - Guest services portal: https://h4532.github.io/jedjc-tv-guide/portal/
 - Current Promotions: https://h4532.github.io/jedjc-tv-guide/offers/promotions/
 - Hotel Events: https://h4532.github.io/jedjc-tv-guide/offers/events/
-- Sales Content Center: https://h4532.github.io/jedjc-tv-guide/sales-admin/
 - TV welcome-page preview: https://h4532.github.io/jedjc-tv-guide/tv-welcome/
 - TV channel guide: https://h4532.github.io/jedjc-tv-guide/
-- Portal administration: https://h4532.github.io/jedjc-tv-guide/portal/admin.html
 - Permanent guest QR code: https://h4532.github.io/jedjc-tv-guide/portal-qr.svg
 
 The site deploys automatically through GitHub Pages after every update to the `main` branch.
 
 ## Administration access
 
-The Portal Administration and Sales Content Center pages include a fixed browser-side login gate and a sign-out action.
+The guest deployment excludes administration helpers and has no password forms. Management helpers remain in the repository for local use. Publishing is authenticated only by GitHub and its repository permissions.
 
-Because GitHub Pages is static hosting, this gate is intended to prevent casual anonymous access to the management interface. It is not server-side authentication. Actual upload, edit and publishing actions remain protected by GitHub account and repository permissions.
+To use the nine-field link editor or Sales Content Center locally, download or clone this repository, run `python -m http.server 8765 --bind 127.0.0.1` from its root, and open `http://127.0.0.1:8765/portal/admin.html` or `http://127.0.0.1:8765/sales-admin/`. The local editor reads the latest repository configuration before preparing changes; commit via the GitHub editor. For direct editing use https://github.com/H4532/jedjc-tv-guide/edit/main/portal/content.json. Never enter GitHub credentials into a hotel-branded page.
 
 ## General portal administration
 

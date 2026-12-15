@@ -7,8 +7,7 @@
   <meta name="theme-color" content="#00483e">
   <title>Portal Administration | Holiday Inn Jeddah Corniche</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../admin-auth.css">
-  <script src="../admin-auth.js?v=20261215" defer></script>
+
   <script src="link-settings.js?v=20261215-2" defer></script>
   <style>
     :root{--forest:#00483e;--deep:#00372f;--green:#4c9e2a;--cream:#f6f1e7;--ink:#17322d;--muted:#687873;--line:#d9e2df;--white:#fff}
@@ -25,34 +24,20 @@
   </style>
   <link rel="stylesheet" href="../brand-option3.css">
 </head>
-<body class="auth-pending">
-<section class="admin-auth-gate" id="admin-auth-gate" hidden aria-label="Administrator login">
-  <div class="admin-auth-card">
-    <div class="admin-auth-brand"><span class="admin-auth-mark">H</span><span><strong>Portal Administration</strong><small>Holiday Inn Jeddah Corniche</small></span></div>
-    <h1>Administrator sign in</h1>
-    <p>Enter the fixed administration credentials to open this page.</p>
-    <form class="admin-auth-form" id="admin-auth-form">
-      <label>Username<input id="admin-username" type="text" autocomplete="username" required></label>
-      <label>Password<input id="admin-password" type="password" autocomplete="current-password" required></label>
-      <p class="admin-auth-error" id="admin-auth-error" role="alert"></p>
-      <button class="admin-auth-submit" type="submit">Sign in</button>
-    </form>
-    <div class="admin-auth-note">Publishing actions remain protected by the authorized GitHub account and repository permissions.</div>
-  </div>
-</section>
+<body>
 <header>
   <div class="bar">
     <div class="brand option3-brand option3-brand--admin">
       <img class="option3-logo option3-logo--white" src="../assets/holiday-inn-corniche-lockup.webp" alt="Holiday Inn Jeddah Corniche by IHG">
       <span class="option3-context"><strong>Guest Portal</strong><small>Administration</small></span>
     </div>
-    <div class="header-actions"><a class="back" href="./">Guest preview</a><button class="admin-logout" data-admin-logout type="button">Sign out</button></div>
+    <div class="header-actions"><a class="back" href="./">Guest preview</a></div>
   </div>
 </header>
 <main>
-  <p class="eyebrow">Protected management</p>
+  <p class="eyebrow">Local management helper</p>
   <h1>Manage portal content</h1>
-  <p>The guest website remains public. This administration landing page now requires the fixed login, while publishing changes additionally requires an approved GitHub account with repository permission.</p>
+  <p>This local management helper prepares public content changes. Publishing requires an approved GitHub account with repository permission. Never enter GitHub credentials here.</p>
 
   <div class="notice">
     <strong>Current administration</strong>
