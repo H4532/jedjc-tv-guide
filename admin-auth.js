@@ -1,6 +1,6 @@
 (() => {
-  const SESSION_KEY = "jedjcAdminGateAuthenticated";
-  const EXPECTED_SHA256 = "3ba2352ff9d149af8d8c6ae1bb839f99f684b8f6da6a3c7d55ebd51d4437d8da";
+  const SESSION_KEY = "jedjcAdminGateAuthenticated-v20261215";
+  const EXPECTED_SHA256 = "282efe47a8836baadbe609f176248a68a37b647683f0fe170701218d4b7d3361";
 
   async function sha256(value) {
     const bytes = new TextEncoder().encode(value);
